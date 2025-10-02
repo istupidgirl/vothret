@@ -1,0 +1,14 @@
+{
+  "biome.vothret.mushroom_caves": "Mushroom Caves",
+  "block.vothret.stone_mycelium": "Stone Mycelium",
+  "block.vothret.deepslate_mycelium": "Deepslate Mycelium",
+  "itemGroup.vothret.item_group": "Vothret",
+  "block.vothret.glow_mushroom": "Glow Mushroom",
+  "block.vothret.glow_mushroom_block": "Glow Mushroom Block",
+  "block.vothret.stone_glow_mycelium": "Stone Glow Mycelium",
+  "block.vothret.deepslate_glow_mycelium": "Deepslate Glow Mycelium",
+  "biome.vothret.glow_mushroom_caves": "Glow Mushroom Caves",
+  "text.autoconfig.vothret.title": "Vothret",
+  "text.autoconfig.vothret.option.weight": "Weight",
+  "text.autoconfig.vothret.option.weight.@PrefixText": "Increase to make the biomes of Vothret more common and bigger."
+}

@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:random_selector",
+  "config": {
+    "features": [
+      {
+        "chance": 0.33333334,
+        "feature": {
+          "feature": "vothret:glow_mushroom_caves/huge_glow_mushroom_001",
+          "placement": []
+        }
+      },
+      {
+        "chance": 0.33333334,
+        "feature": {
+          "feature": "vothret:glow_mushroom_caves/huge_glow_mushroom_002",
+          "placement": []
+        }
+      }
+    ],
+    "default": {
+      "feature": "vothret:glow_mushroom_caves/huge_glow_mushroom_003",
+      "placement": []
+    }
+  }
+}

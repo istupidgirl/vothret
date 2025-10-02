@@ -1,0 +1,35 @@
+{
+	"schemaVersion": 1,
+	"id": "vothret",
+	"version": "${version}",
+	"name": "Vothret: Mushroom Caves",
+	"description": "Let thy caves be bewealthed by shrooms!",
+	"authors": [
+		"KangoMPK"
+	],
+	"contact": {},
+	"license": "MIT",
+	"icon": "assets/vothret/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"me.kangompk.vothret.Vothret"
+		],
+		"client": [
+			"me.kangompk.vothret.VothretClient"
+		],
+		"terrablender": [
+			"me.kangompk.vothret.Vothret"
+		],
+		"modmenu": [
+			"me.kangompk.vothret.config.ModMenuIntegration"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.17.2",
+		"minecraft": "~1.21.1",
+		"java": ">=21",
+		"fabric-api": "*",
+		"terrablender": ">=4.1.0.8"
+	}
+}

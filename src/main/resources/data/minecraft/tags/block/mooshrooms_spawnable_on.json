@@ -1,0 +1,7 @@
+{
+  "replace": false,
+  "values": [
+    "vothret:stone_mycelium", "vothret:deepslate_mycelium",
+    "vothret:stone_glow_mycelium", "vothret:deepslate_glow_mycelium"
+  ]
+}

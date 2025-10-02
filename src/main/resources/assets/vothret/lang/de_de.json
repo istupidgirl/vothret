@@ -1,0 +1,14 @@
+{
+  "biome.vothret.mushroom_caves": "Pilzhöhlen",
+  "block.vothret.stone_mycelium": "Stein-Myzel",
+  "block.vothret.deepslate_mycelium": "Tiefenschiefer-Myzel",
+  "itemGroup.vothret.item_group": "Vothret",
+  "block.vothret.glow_mushroom": "Glühpilz",
+  "block.vothret.glow_mushroom_block": "Glühpilzblock",
+  "block.vothret.stone_glow_mycelium": "Stein-Glühmyzel",
+  "block.vothret.deepslate_glow_mycelium": "Tiefenschiefer-Glühmyzel",
+  "biome.vothret.glow_mushroom_caves": "Glühpilzhöhlen",
+  "text.autoconfig.vothret.title": "Vothret",
+  "text.autoconfig.vothret.option.weight": "Gewicht",
+  "text.autoconfig.vothret.option.weight.@PrefixText": "Erhöhen, um die Biome von Vothret häufiger und größer zu machen."
+}
