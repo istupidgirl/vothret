@@ -2,59 +2,64 @@ package me.kangompk.vothret;
 
 import me.kangompk.vothret.block.UndergroundGlowMyceliumBlock;
 import me.kangompk.vothret.block.UndergroundMyceliumBlock;
-import net.minecraft.block.*;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HugeMushroomBlock;
+import net.minecraft.world.level.block.MushroomBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.MapColor;
 
 import java.util.function.Function;
 
 public class VothretBlocks {
     public static final Block STONE_MYCELIUM = register("stone_mycelium", UndergroundMyceliumBlock::new,
-            AbstractBlock.Settings.copy(Blocks.STONE).mapColor(MapColor.PURPLE).ticksRandomly(), true);
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.STONE).mapColor(MapColor.COLOR_PURPLE).randomTicks(), true);
 
     public static final Block DEEPSLATE_MYCELIUM = register("deepslate_mycelium", UndergroundMyceliumBlock::new,
-            AbstractBlock.Settings.copy(Blocks.DEEPSLATE).mapColor(MapColor.PURPLE).ticksRandomly(), true);
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.DEEPSLATE).mapColor(MapColor.COLOR_PURPLE).randomTicks(), true);
 
     public static final Block GLOW_MUSHROOM = register("glow_mushroom",
-            (settings) -> new MushroomPlantBlock(VothretConfiguredFeatures.HUGE_GLOW_MUSHROOM, settings),
-            AbstractBlock.Settings.copy(Blocks.BROWN_MUSHROOM)
-                    .mapColor(MapColor.TEAL).luminance((state) -> 14), true);
+            (settings) -> new MushroomBlock(VothretConfiguredFeatures.HUGE_GLOW_MUSHROOM, settings),
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.BROWN_MUSHROOM)
+                    .mapColor(MapColor.COLOR_CYAN).lightLevel((state) -> 14), true);
 
-    public static final Block GLOW_MUSHROOM_BLOCK = register("glow_mushroom_block", MushroomBlock::new,
-            AbstractBlock.Settings.copy(Blocks.BROWN_MUSHROOM_BLOCK)
-                    .mapColor(MapColor.TEAL).luminance((state) -> 14), true);
+    public static final Block GLOW_MUSHROOM_BLOCK = register("glow_mushroom_block", HugeMushroomBlock::new,
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.BROWN_MUSHROOM_BLOCK)
+                    .mapColor(MapColor.COLOR_CYAN).lightLevel((state) -> 14), true);
 
     public static final Block STONE_GLOW_MYCELIUM= register("stone_glow_mycelium", UndergroundGlowMyceliumBlock::new,
-            AbstractBlock.Settings.copy(Blocks.STONE).mapColor(MapColor.TEAL).ticksRandomly(), true);
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.STONE).mapColor(MapColor.COLOR_CYAN).randomTicks(), true);
 
     public static final Block DEEPSLATE_GLOW_MYCELIUM = register("deepslate_glow_mycelium", UndergroundGlowMyceliumBlock::new,
-            AbstractBlock.Settings.copy(Blocks.STONE).mapColor(MapColor.TEAL).ticksRandomly(), true);
+            BlockBehaviour.Properties.ofLegacyCopy(Blocks.STONE).mapColor(MapColor.COLOR_CYAN).randomTicks(), true);
 
-    private static Block register(String name, Function<AbstractBlock.Settings, Block> blockFactory, AbstractBlock.Settings settings, boolean shouldRegisterItem) {
-        RegistryKey<Block> blockKey = keyOfBlock(name);
-        Block block = blockFactory.apply(settings.registryKey(blockKey));
+    private static Block register(String name, Function<BlockBehaviour.Properties, Block> blockFactory, BlockBehaviour.Properties settings, boolean shouldRegisterItem) {
+        ResourceKey<Block> blockKey = keyOfBlock(name);
+        Block block = blockFactory.apply(settings.setId(blockKey));
 
         if (shouldRegisterItem) {
-            RegistryKey<Item> itemKey = keyOfItem(name);
+            ResourceKey<Item> itemKey = keyOfItem(name);
 
-            BlockItem blockItem = new BlockItem(block, new Item.Settings().registryKey(itemKey).useBlockPrefixedTranslationKey());
-            Registry.register(Registries.ITEM, itemKey, blockItem);
+            BlockItem blockItem = new BlockItem(block, new Item.Properties().setId(itemKey).useBlockDescriptionPrefix());
+            Registry.register(BuiltInRegistries.ITEM, itemKey, blockItem);
         }
 
-        return Registry.register(Registries.BLOCK, blockKey, block);
+        return Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
     }
 
-    private static RegistryKey<Block> keyOfBlock(String name) {
-        return RegistryKey.of(RegistryKeys.BLOCK, Identifier.of(Vothret.MOD_ID, name));
+    private static ResourceKey<Block> keyOfBlock(String name) {
+        return ResourceKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath(Vothret.MOD_ID, name));
     }
 
-    private static RegistryKey<Item> keyOfItem(String name) {
-        return RegistryKey.of(RegistryKeys.ITEM, Identifier.of(Vothret.MOD_ID, name));
+    private static ResourceKey<Item> keyOfItem(String name) {
+        return ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(Vothret.MOD_ID, name));
     }
 
     public static void initialize() {}

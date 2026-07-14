@@ -3,83 +3,84 @@ package me.kangompk.vothret.block;
 import com.mojang.serialization.MapCodec;
 import me.kangompk.vothret.VothretBlocks;
 import me.kangompk.vothret.VothretConfiguredFeatures;
-import net.minecraft.block.*;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.Registry;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldView;
-import net.minecraft.world.chunk.light.ChunkLightProvider;
-import net.minecraft.world.gen.chunk.ChunkGenerator;
-import net.minecraft.world.gen.feature.ConfiguredFeature;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.lighting.LightEngine;
 
-public class UndergroundGlowMyceliumBlock extends Block implements Fertilizable {
-    public static final MapCodec<UndergroundGlowMyceliumBlock> CODEC = createCodec(UndergroundGlowMyceliumBlock::new);
+public class UndergroundGlowMyceliumBlock extends Block implements BonemealableBlock {
+    public static final MapCodec<UndergroundGlowMyceliumBlock> CODEC = simpleCodec(UndergroundGlowMyceliumBlock::new);
     public MapCodec<UndergroundGlowMyceliumBlock> getCodec() {
         return CODEC;
     }
 
-    public UndergroundGlowMyceliumBlock(Settings settings) {
+    public UndergroundGlowMyceliumBlock(Properties settings) {
         super(settings);
     }
 
-    public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
-        super.randomDisplayTick(state, world, pos, random);
+    public void animateTick(BlockState state, Level world, BlockPos pos, RandomSource random) {
+        super.animateTick(state, world, pos, random);
         if (random.nextInt(10) == 0) {
-            world.addParticleClient(ParticleTypes.MYCELIUM, (double)pos.getX() + random.nextDouble(), (double)pos.getY() + 1.1, (double)pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+            world.addParticle(ParticleTypes.MYCELIUM, (double)pos.getX() + random.nextDouble(), (double)pos.getY() + 1.1, (double)pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
         }
     }
 
-    private static boolean canSurvive(BlockState state, WorldView world, BlockPos pos) {
-        BlockPos blockPos = pos.up();
+    private static boolean canStayAlive(BlockState state, LevelReader world, BlockPos pos) {
+        BlockPos blockPos = pos.above();
         BlockState blockState = world.getBlockState(blockPos);
-        if (blockState.isOf(Blocks.SNOW) && blockState.get(SnowBlock.LAYERS) == 1) {
+        if (blockState.is(Blocks.SNOW) && blockState.getValue(SnowLayerBlock.LAYERS) == 1) {
             return true;
-        } else if (blockState.getFluidState().getLevel() == 8) {
+        } else if (blockState.getFluidState().isFull()) {
             return false;
         } else {
-            int i = ChunkLightProvider.getRealisticOpacity(state, blockState, Direction.UP, blockState.getOpacity());
+            int i = LightEngine.getLightDampeningInto(state, blockState, Direction.UP, blockState.getLightDampening());
             return i < 15;
         }
     }
 
-    protected void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (!canSurvive(state, world, pos)) {
-            if (state.isOf(VothretBlocks.STONE_GLOW_MYCELIUM)) {
-                world.setBlockState(pos, Blocks.STONE.getDefaultState());
+    protected void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if (!canStayAlive(state, world, pos)) {
+            if (state.is(VothretBlocks.STONE_GLOW_MYCELIUM)) {
+                world.setBlockAndUpdate(pos, Blocks.STONE.defaultBlockState());
             } else {
-                world.setBlockState(pos, Blocks.DEEPSLATE.getDefaultState());
+                world.setBlockAndUpdate(pos, Blocks.DEEPSLATE.defaultBlockState());
             }
         }
     }
 
     @Override
-    public boolean isFertilizable(WorldView world, BlockPos pos, BlockState state) {
-        return world.getBlockState(pos.up()).isAir();
+    public boolean isValidBonemealTarget(LevelReader world, BlockPos pos, BlockState state) {
+        return world.getBlockState(pos.above()).isAir();
     }
 
     @Override
-    public boolean canGrow(World world, Random random, BlockPos pos, BlockState state) {
+    public boolean isBonemealSuccess(Level world, RandomSource random, BlockPos pos, BlockState state) {
         return true;
     }
 
     @Override
-    public void grow(ServerWorld world, Random random, BlockPos pos, BlockState state) {
-        BlockPos blockPos = pos.up();
+    public void performBonemeal(ServerLevel world, RandomSource random, BlockPos pos, BlockState state) {
+        BlockPos blockPos = pos.above();
 
-        ChunkGenerator chunkGenerator = world.getChunkManager().getChunkGenerator();
-        Registry<ConfiguredFeature<?, ?>> registry = world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE);
+        ChunkGenerator chunkGenerator = world.getChunkSource().getGenerator();
+        Registry<ConfiguredFeature<?, ?>> registry = world.registryAccess().lookupOrThrow(Registries.CONFIGURED_FEATURE);
 
         this.generate(registry, VothretConfiguredFeatures.GLOW_STONE_PATCH_BONEMEAL, world, chunkGenerator, random, blockPos);
         this.generate(registry, VothretConfiguredFeatures.GLOW_DEEPSLATE_PATCH_BONEMEAL, world, chunkGenerator, random, blockPos);
     }
 
-    private void generate(Registry<ConfiguredFeature<?, ?>> registry, RegistryKey<ConfiguredFeature<?, ?>> key, ServerWorld world, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
-        registry.getOptional(key).ifPresent((entry) -> entry.value().generate(world, chunkGenerator, random, pos));
+    private void generate(Registry<ConfiguredFeature<?, ?>> registry, ResourceKey<ConfiguredFeature<?, ?>> key, ServerLevel world, ChunkGenerator chunkGenerator, RandomSource random, BlockPos pos) {
+        registry.getOptional(key).ifPresent((entry) -> entry.place(world, chunkGenerator, random, pos));
     }
 }

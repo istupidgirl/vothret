@@ -1,25 +1,26 @@
 package me.kangompk.vothret;
 
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
+
+import net.fabricmc.fabric.api.creativetab.v1.FabricCreativeModeTab;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.ItemStack;
 
 public class VothretItemGroup {
-    public static final ItemGroup ITEM_GROUP = Registry.register(
-            Registries.ITEM_GROUP, Identifier.of(Vothret.MOD_ID, "item_group"), FabricItemGroup.builder()
+    public static final CreativeModeTab ITEM_GROUP = Registry.register(
+            BuiltInRegistries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(Vothret.MOD_ID, "item_group"), FabricCreativeModeTab.builder()
                     .icon(() -> new ItemStack(VothretBlocks.STONE_MYCELIUM))
-                    .displayName(Text.translatable("itemGroup.vothret.item_group"))
-                    .entries((displayContext, entries) -> {
-                        entries.add(VothretBlocks.STONE_MYCELIUM);
-                        entries.add(VothretBlocks.DEEPSLATE_MYCELIUM);
-                        entries.add(VothretBlocks.GLOW_MUSHROOM);
-                        entries.add(VothretBlocks.GLOW_MUSHROOM_BLOCK);
-                        entries.add(VothretBlocks.STONE_GLOW_MYCELIUM);
-                        entries.add(VothretBlocks.DEEPSLATE_GLOW_MYCELIUM);
+                    .title(Component.translatable("itemGroup.vothret.item_group"))
+                    .displayItems((displayContext, entries) -> {
+                        entries.accept(VothretBlocks.STONE_MYCELIUM);
+                        entries.accept(VothretBlocks.DEEPSLATE_MYCELIUM);
+                        entries.accept(VothretBlocks.GLOW_MUSHROOM);
+                        entries.accept(VothretBlocks.GLOW_MUSHROOM_BLOCK);
+                        entries.accept(VothretBlocks.STONE_GLOW_MYCELIUM);
+                        entries.accept(VothretBlocks.DEEPSLATE_GLOW_MYCELIUM);
                     })
                     .build());
 
