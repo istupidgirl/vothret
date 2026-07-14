@@ -3,7 +3,7 @@
 	"id": "vothret",
 	"version": "${version}",
 	"name": "Vothret: Mushroom Caves",
-	"description": "Let thy caves be bewealthed by shrooms!",
+	"description": "Let thy caves be refined by shrooms!",
 	"authors": [
 		"KangoMPK"
 	],
@@ -30,6 +30,7 @@
 		"minecraft": "~1.21.1",
 		"java": ">=21",
 		"fabric-api": "*",
-		"terrablender": ">=4.1.0.8"
+		"terrablender": ">=4.1.0.8",
+		"cloth-config2": ">=15.0.140"
 	}
 }

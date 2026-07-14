@@ -32,7 +32,7 @@ public class UndergroundMyceliumBlock extends SnowyBlock implements Fertilizable
     public void randomDisplayTick(BlockState state, World world, BlockPos pos, Random random) {
         super.randomDisplayTick(state, world, pos, random);
         if (random.nextInt(10) == 0) {
-            world.addParticle(ParticleTypes.MYCELIUM, (double)pos.getX() + random.nextDouble(), (double)pos.getY() + 1.1, (double)pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
+            world.addParticleClient(ParticleTypes.MYCELIUM, (double)pos.getX() + random.nextDouble(), (double)pos.getY() + 1.1, (double)pos.getZ() + random.nextDouble(), 0.0, 0.0, 0.0);
         }
     }
 
@@ -44,8 +44,8 @@ public class UndergroundMyceliumBlock extends SnowyBlock implements Fertilizable
         } else if (blockState.getFluidState().getLevel() == 8) {
             return false;
         } else {
-            int i = ChunkLightProvider.getRealisticOpacity(world, state, pos, blockState, blockPos, Direction.UP, blockState.getOpacity(world, blockPos));
-            return i < world.getMaxLightLevel();
+            int i = ChunkLightProvider.getRealisticOpacity(state, blockState, Direction.UP, blockState.getOpacity());
+            return i < 15;
         }
     }
 
@@ -90,13 +90,13 @@ public class UndergroundMyceliumBlock extends SnowyBlock implements Fertilizable
         BlockPos blockPos = pos.up();
 
         ChunkGenerator chunkGenerator = world.getChunkManager().getChunkGenerator();
-        Registry<ConfiguredFeature<?, ?>> registry = world.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE);
+        Registry<ConfiguredFeature<?, ?>> registry = world.getRegistryManager().getOrThrow(RegistryKeys.CONFIGURED_FEATURE);
 
         this.generate(registry, VothretConfiguredFeatures.STONE_PATCH_BONEMEAL, world, chunkGenerator, random, blockPos);
         this.generate(registry, VothretConfiguredFeatures.DEEPSLATE_PATCH_BONEMEAL, world, chunkGenerator, random, blockPos);
     }
 
     private void generate(Registry<ConfiguredFeature<?, ?>> registry, RegistryKey<ConfiguredFeature<?, ?>> key, ServerWorld world, ChunkGenerator chunkGenerator, Random random, BlockPos pos) {
-        registry.getEntry(key).ifPresent((entry) -> entry.value().generate(world, chunkGenerator, random, pos));
+        registry.getOptional(key).ifPresent((entry) -> entry.value().generate(world, chunkGenerator, random, pos));
     }
 }
